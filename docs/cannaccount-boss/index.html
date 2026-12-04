@@ -247,7 +247,7 @@ function blank() {
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
 const MODE = "steve";
 const BOSS = MODE === "steve";
-const APPNAME = BOSS ? "Cannaccount" : "Cannaccount (Judith)";
+const APPNAME = "Cannaccount";
 function esc(value) {
   return String(value ?? "")
     .replace(/&/g, "\u0026amp;")
