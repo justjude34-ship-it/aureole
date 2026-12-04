@@ -855,7 +855,9 @@ function postalAddr(o) {
   if (name && addr.toLowerCase().indexOf(name.toLowerCase()) === 0) {
     addr = addr.slice(name.length).replace(/^[\s,]+/, "");
   }
-  addr = addr.replace(/\s+/g, " ").trim().replace(/,?\s*australia\s*$/i, "").replace(/[,\s]+$/, "");
+  addr = addr.replace(/\s+/g, " ").trim();
+  addr = addr.replace(/\bwestern\s+australia\b/ig, "WA").replace(/\bsouth\s+australia\b/ig, "SA").replace(/\baustralian\s+capital\s+territory\b/ig, "ACT");
+  addr = addr.replace(/,?\s*\baustralia\b\.?/ig, "").replace(/[,\s]+$/, "").replace(/\s+,/g, ",");
   const suffix = /\b(road|rd|street|st|avenue|ave|drive|dr|crescent|cres|place|pl|court|ct|lane|ln|parade|pde|way|terrace|tce|circuit|cct|close|cl|highway|hwy|boulevard|blvd|heights|esplanade|grove)\b\.?/i;
   const hit = suffix.exec(addr);
   if (hit) {
