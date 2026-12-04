@@ -99,6 +99,7 @@
   .printpage table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0.6rem; font-size: var(--ps, 11pt); line-height: 1.25; }
   .printpage th, .printpage td { line-height: 1.25; font-size: inherit; }
   .printpage th, .printpage td { text-align: left; padding: var(--pp, 0.3rem) 0.25rem; border-bottom: 1px solid #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #000; }
+  .printpage td.addr { white-space: pre-line; overflow: visible; text-overflow: clip; }
   .printpage th { border-bottom: 2px solid #000; }
   .printpage .box { display: inline-block; width: 0.95em; height: 0.95em; border: 1.5px solid #000; vertical-align: middle; }
   .printpage .pbtn { display: block; width: 100%; min-height: 3.2rem; margin: 0.5rem 0 0; border: 0; border-radius: 8px; font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--teal-d); }
@@ -848,7 +849,7 @@ function render() {
     return;
   }
 
-function labelHtml(o) {
+function postalAddr(o) {
   const name = String(o.customerName || "").trim();
   let addr = String(o.address || "").trim().replace(/\s*\n\s*/g, ", ");
   if (name && addr.toLowerCase().indexOf(name.toLowerCase()) === 0) {
@@ -863,11 +864,16 @@ function labelHtml(o) {
     if (dir) cut += dir[0].length;
     const line1 = addr.slice(0, cut).replace(/[,\s]+$/, "");
     const line2 = addr.slice(cut).replace(/^[\s,]+/, "");
-    if (line1 && line2) addr = line1 + "\n" + line2;
+    if (line1 && line2) return line1 + "\n" + line2;
   } else {
     const comma = addr.indexOf(",");
-    if (comma > 0) addr = addr.slice(0, comma).trim() + "\n" + addr.slice(comma + 1).replace(/^[\s,]+/, "").trim();
+    if (comma > 0) return addr.slice(0, comma).trim() + "\n" + addr.slice(comma + 1).replace(/^[\s,]+/, "").trim();
   }
+  return addr;
+}
+function labelHtml(o) {
+  const name = String(o.customerName || "").trim();
+  const addr = postalAddr(o);
   return '<div class="lbl"><b>' + esc(name || "No name") + '</b><div class="addr">' + esc(addr || "No address on this order") + "</div></div>";
 }
 
@@ -902,8 +908,8 @@ function labelHtml(o) {
       '<div class="no-print"><button class="pbtn" id="do-print">Print</button><button class="pquiet" id="back">Back to orders</button>' + (n > 50 ? '<p style="margin:0.5rem 0">Long list: it may run onto another page.</p>' : "") + "</div>" +
       "<h1>" + esc(date.weekday + " " + date.dayMonth) + "</h1>" +
       "<p>" + n + (n === 1 ? " order" : " orders") + " to pack · oldest first · tick each one, then keep this page</p>" +
-      (n ? '<table><colgroup><col style="width:8%"><col style="width:13%"><col style="width:16%"><col style="width:27%"><col style="width:14%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr><th></th><th>Order</th><th>Date</th><th>Name</th><th>Code</th><th>Qty</th><th>Site</th></tr></thead><tbody>' +
-        open.map((o) => '<tr><td><span class="box"></span></td><td>' + esc(numText(o)) + "</td><td>" + esc(o.date ? dateParts(o.date).dayMonth : "") + "</td><td>" + esc(o.customerName) + "</td><td>" + itemsOf(o).map((i) => esc(i.code) + (itemsOf(o).length > 1 ? " &times;" + esc(i.quantity) : "")).join("<br>") + "</td><td>" + esc(qtyText(o)) + "</td><td>" + esc(siteName(o)) + "</td></tr>").join("") +
+      (n ? '<table><colgroup><col style="width:5%"><col style="width:10%"><col style="width:11%"><col style="width:14%"><col style="width:30%"><col style="width:12%"><col style="width:10%"><col style="width:8%"></colgroup><thead><tr><th></th><th>Order</th><th>Date</th><th>Name</th><th>Address</th><th>Code</th><th>Qty</th><th>Site</th></tr></thead><tbody>' +
+        open.map((o) => '<tr><td><span class="box"></span></td><td>' + esc(numText(o)) + "</td><td>" + esc(o.date ? dateParts(o.date).dayMonth : "") + "</td><td>" + esc(o.customerName) + '</td><td class="addr">' + esc(postalAddr(o)) + "</td><td>" + itemsOf(o).map((i) => esc(i.code) + (itemsOf(o).length > 1 ? " &times;" + esc(i.quantity) : "")).join("<br>") + "</td><td>" + esc(qtyText(o)) + "</td><td>" + esc(siteName(o)) + "</td></tr>").join("") +
         "</tbody></table>" : "<p>Nothing to pack.</p>") +
       "</main>";
     document.getElementById("do-print").onclick = () => window.print();
